@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cap à deux — Couples à distance &amp; Demain ensemble</title>
+  <!-- Chargement de Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter & Fraunces pour une touche douce et éditoriale -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F2',
+            warmwhite: '#FFFFFF',
+            terracotta: '#D96B52',
+            terracottaDark: '#B8523B',
+            charcoal: '#2B2623',
+            muted: '#6E645D',
+            sage: '#E9EFEA',
+            sageText: '#2F4F3E',
+            blush: '#F8E5DF',
+            sand: '#EFE7DF',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -12px rgba(43, 38, 35, 0.08)',
+            card: '0 4px 18px -6px rgba(43, 38, 35, 0.06)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Styles doux complémentaires pour l'expérience mobile-first */
+    body {
+      background-color: #FAF6F2;
+      color: #2B2623;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Barre de défilement discrète */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #dfd4c9;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:py-6 px-0 sm:px-4">
+
+  <!-- Conteneur principal mobile-first centré sur grand écran -->
+  <div id="app" class="w-full max-w-md min-h-screen sm:min-h-[820px] sm:max-h-[92vh] bg-cream sm:rounded-[32px] sm:border sm:border-[#EADFD4] shadow-soft flex flex-col overflow-hidden relative">
+
+    <!-- En-tête fixe supérieur -->
+    <header class="bg-warmwhite/95 backdrop-blur border-b border-[#EFE6DD] px-5 pt-4 pb-3.5 sticky top-0 z-20">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blush text-terracotta text-sm font-semibold">✦</span>
+            <h1 class="font-editorial text-xl font-semibold tracking-tight text-charcoal">Cap à deux</h1>
+          </div>
+          <p id="header-subtitle" class="text-xs text-muted mt-0.5">À distance • Paris ↔ Lyon</p>
+        </div>
+
+        <button
+          type="button"
+          id="btn-quick-reunion"
+          class="px-3 py-1.5 rounded-full bg-sage text-sageText text-xs font-medium hover:brightness-95 transition active:scale-95 flex items-center gap-1.5"
+          title="Modifier les prochaines retrouvailles"
+        >
+          <span>🗓️</span>
+          <span id="header-countdown-badge">-- j</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Zone de contenu défilable selon l'onglet actif -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-4">
+      <!-- Rendu dynamique injecté par JavaScript -->
+    </main>
+
+    <!-- Toast / message discret non bloquant -->
+    <div id="toast-banner" class="hidden fixed sm:absolute bottom-20 left-1/2 -translate-x-1/2 z-40 max-w-[90%] w-max px-4 py-2.5 rounded-2xl bg-charcoal text-warmwhite text-xs font-medium shadow-lg flex items-center gap-2 transition">
+      <span id="toast-icon">✓</span>
+      <span id="toast-text">Enregistré</span>
+    </div>
+
+    <!-- Barre de navigation basse -->
+    <nav aria-label="Navigation principale" class="bg-warmwhite border-t border-[#EFE6DD] px-2 py-2 grid grid-cols-3 gap-1 sticky bottom-0 z-30">
+      <button
+        type="button"
+        data-tab="distance"
+        class="nav-btn flex flex-col items-center justify-center py-2 px-2 rounded-2xl transition active:scale-95"
+      >
+        <span class="text-lg leading-none mb-1">🌊</span>
+        <span class="text-[11px] font-semibold">Distance &amp; Ressenti</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="questionnaires"
+        class="nav-btn flex flex-col items-center justify-center py-2 px-2 rounded-2xl transition active:scale-95"
+      >
+        <span class="text-lg leading-none mb-1">💬</span>
+        <span class="text-[11px] font-semibold">Questionnaires &amp; Avenir</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="espace"
+        class="nav-btn flex flex-col items-center justify-center py-2 px-2 rounded-2xl transition active:scale-95"
+      >
+        <span class="text-lg leading-none mb-1">🏡</span>
+        <span class="text-[11px] font-semibold">Espace Couple &amp; Offre</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /**
+     * Application "Cap à deux" — Prototype interactif local (localStorage)
+     * Structure :
+     *  - État centralisé avec valeurs par défaut réalistes et poétiques en français
+     *  - Sauvegarde et restauration sécurisées via try/catch
+     *  - Trois écrans principaux : Distance & Ressenti, Questionnaires & Avenir, Espace Couple & Offre
+     */
+
+    const STORAGE_KEY = 'cap_a_deux_state_v1';
+
+    // Options de météo de la distance
+    const MOOD_OPTIONS = [
+      { id: 'serein', label: 'Serein(e)', emoji: '🌿', hint: 'Le lien est calme et posé' },
+      { id: 'manque', label: 'Un peu de manque', emoji: '🌙', hint: 'La distance se fait sentir doucement' },
+      { id: 'fatigue', label: 'Fatigué(e) par les horaires', emoji: '🕯️', hint: 'Besoin de douceur et de simplicité' },
+      { id: 'hate', label: 'Hâte de se voir', emoji: '✨', hint: 'Le compte à rebours fait vibrer' },
+    ];
+
+    // Packs de questionnaires sur l'avenir, le quotidien et les tâches
+    const QUESTIONNAIRE_PACKS = [
+      {
+        id: 'starter',
+        badge: 'Gratuit',
+        title: 'Premiers repères à distance',
+        subtitle: '5 questions essentielles pour poser vos bases et imaginer demain.',
+        isPremium: false,
+        questions: [
+          {
+            id: 's1',
+            theme: 'Ressenti & Distance',
+            prompt: 'Comment vis-tu la distance en ce moment, et qu’est-ce qui t’aide le plus à garder le lien au quotidien ?',
+            partnerSample: 'Je tiens bien grâce à nos petits messages du soir, même si les fins de semaine sans se voir me pèsent un peu. Savoir qu’on a une date prévue m’apaise beaucoup.',
+          },
+          {
+            id: 's2',
+            theme: 'Vie quotidienne',
+            prompt: 'Quand on vivra sous le même toit, comment imagines-tu nos matins et nos fins de journée ?',
+            partnerSample: 'J’aime l’idée d’un café ou d’un thé tranquille avant de lancer la journée, puis d’un moment pour décompresser ensemble sans se presser.',
+          },
+          {
+            id: 's3',
+            theme: 'Tâches & Foyer',
+            prompt: 'Y a-t-il une tâche du quotidien que tu préfères faire plutôt que de la subir ?',
+            partnerSample: 'J’aime bien préparer le dîner quand j’ai des idées simples et un peu de temps, à condition qu’on ne soit pas dans l’urgence.',
+          },
+          {
+            id: 's4',
+            theme: 'Avenir commun',
+            prompt: 'Qu’est-ce qui est indispensable pour que tu te sentes bien dans notre futur foyer ?',
+            partnerSample: 'Un espace lumineux, un coin à soi pour souffler quand on en a besoin, et une ambiance où l’on peut tout se dire sans se juger.',
+          },
+          {
+            id: 's5',
+            theme: 'Transition',
+            prompt: 'Quelle petite habitude de notre relation à distance aimerais-tu garder quand on sera ensemble ?',
+            partnerSample: 'Garder nos vrais moments d’écoute où l’on pose les téléphones pour se demander comment on se sent vraiment.',
+          },
+        ],
+      },
+      {
+        id: 'quotidien15',
+        badge: 'Pass Couple',
+        title: 'Notre quotidien de demain (15 questions)',
+        subtitle: 'Rythmes, repas, ménage, charge mentale, budget et scène d’avenir.',
+        isPremium: true,
+        questions: [
+          {
+            id: 'q1',
+            theme: 'Rythme • Matins',
+            prompt: '1. Les matins en semaine : comment imagines-tu nos réveils et débuts de journée ensemble ?',
+            partnerSample: 'Plutôt doux et progressif : chacun son rythme au réveil, un petit mot ou un café partagé, sans pression dès la première minute.',
+          },
+          {
+            id: 'q2',
+            theme: 'Rythme • Retour',
+            prompt: '2. Le retour de la journée : de quoi as-tu le plus besoin en rentrant chez toi ?',
+            partnerSample: 'Souvent 20 à 30 minutes pour poser mes affaires et souffler, puis raconter ce qui a marqué ma journée.',
+          },
+          {
+            id: 'q3',
+            theme: 'Rythme • Soirées',
+            prompt: '3. À quoi ressemble ta soirée idéale à deux en semaine, et une soirée plus solitaire ?',
+            partnerSample: 'En semaine, un bon plat simple, un film ou une discussion tranquille ; parfois chacun dans son coin avec son livre ou sa série.',
+          },
+          {
+            id: 'q4',
+            theme: 'Rythme • Week-ends',
+            prompt: '4. Quel équilibre souhaites-tu entre repos/maison, sorties à deux et temps chacun de son côté ?',
+            partnerSample: 'Un samedi vivant (balade, marché, amis ou projet) et un dimanche plus souple pour préparer la semaine sans courir.',
+          },
+          {
+            id: 'q5',
+            theme: 'Espace perso',
+            prompt: '5. Même en vivant ensemble, de quoi as-tu besoin pour préserver ton espace personnel ?',
+            partnerSample: 'D’un endroit ou d’un créneau où je peux être dans ma bulle sans avoir l’impression de devoir toujours animer ou expliquer.',
+          },
+          {
+            id: 'q6',
+            theme: 'Repas & Cuisine',
+            prompt: '6. Comment vois-tu l’organisation des repas (cuisiner ensemble, chacun son tour, plats simples) ?',
+            partnerSample: 'Alterner ou cuisiner à deux le week-end, avec des recettes simples et rapides en semaine pour ne pas y passer deux heures.',
+          },
+          {
+            id: 'q7',
+            theme: 'Courses',
+            prompt: '7. Préfères-tu faire les courses ensemble, avec une liste partagée, ou en drive/livraison ?',
+            partnerSample: 'Une liste commune mise à jour en direct et des courses rapides ou en drive pour gagner du temps.',
+          },
+          {
+            id: 'q8',
+            theme: 'Ordre & Ménage',
+            prompt: '8. Quel est ton niveau d’exigence sur l’ordre et le ménage au quotidien ?',
+            partnerSample: 'J’aime que les pièces de vie restent agréables et respirables, avec un rangement léger chaque jour plutôt qu’une montagne le week-end.',
+          },
+          {
+            id: 'q9',
+            theme: 'Tâches appréciées',
+            prompt: '9. Quelles tâches te pèsent le moins (cuisine, vaisselle, linge, sols, poubelles, courses) ?',
+            partnerSample: 'J’accepte volontiers le linge et la vaisselle/cuisine quand l’ambiance est détendue, plutôt que de courir après l’aspirateur.',
+          },
+          {
+            id: 'q10',
+            theme: 'Tâches redoutées',
+            prompt: '10. Quelle(s) tâche(s) te fatiguent le plus et comment les alléger ensemble ?',
+            partnerSample: 'Le ménage en profondeur et la paperasse administrative : on peut se les partager clairement ou les découper en petits créneaux.',
+          },
+          {
+            id: 'q11',
+            theme: 'Charge mentale',
+            prompt: '11. Comment éviter qu’une seule personne porte l’organisation et les rappels du foyer ?',
+            partnerSample: 'En notant les choses ensemble au lieu de les garder dans sa tête, et en faisant un petit point calme si l’un se sent surchargé.',
+          },
+          {
+            id: 'q12',
+            theme: 'Budget commun',
+            prompt: '12. Comment imagines-tu la gestion des dépenses du quotidien (loyer, courses, projets communs) ?',
+            partnerSample: 'Une règle claire et juste adaptée à nos moyens du moment, avec transparence pour éviter tout non-dit sur l’argent.',
+          },
+          {
+            id: 'q13',
+            theme: 'Frictions possibles',
+            prompt: '13. Qu’est-ce qui pourrait créer de petites tensions au début de la vie commune ?',
+            partnerSample: 'La fatigue accumulée, des horaires décalés ou des attentes implicites sur le rangement : en parler tôt évitera les malentendus.',
+          },
+          {
+            id: 'q14',
+            theme: 'Héritage distance',
+            prompt: '14. Quelle force de votre relation à distance veux-tu absolument conserver au quotidien ?',
+            partnerSample: 'La patience, l’envie de se surprendre avec de petites attentions et le fait de ne pas prendre tout pour acquis.',
+          },
+          {
+            id: 'q15',
+            theme: 'Demain ensemble',
+            prompt: '15. Décris en quelques mots une journée ordinaire, simple et heureuse dans votre futur foyer.',
+            partnerSample: 'Se réveiller sans réveil pressant, partager un bon petit-déjeuner, avancer chacun sur nos projets puis se retrouver le soir avec le sentiment d’être au bon endroit.',
+          },
+        ],
+      },
+      {
+        id: 'taches',
+        badge: 'Pass Couple',
+        title: 'Répartition des tâches & foyer',
+        subtitle: 'Un focus pratique pour s’accorder sur le foyer avant l’installation.',
+        isPremium: true,
+        questions: [
+          {
+            id: 't1',
+            theme: 'Cuisine & Plats',
+            prompt: 'Qui choisit les menus et qui cuisine les soirs de semaine vs le week-end ?',
+            partnerSample: 'On peut définir 5 ou 6 idées de repas de base ensemble et se relayer selon nos disponibilités.',
+          },
+          {
+            id: 't2',
+            theme: 'Linge & Rangement',
+            prompt: 'Comment gérer machines, séchage, pliage et rangement des vêtements ?',
+            partnerSample: 'Chacun gère son propre linge plié/rangé, et on lance les machines dès que le panier se remplit.',
+          },
+          {
+            id: 't3',
+            theme: 'Entretien régulier',
+            prompt: 'À quelle fréquence faire le ménage (sols, salle de bain, surfaces) pour que chacun respire ?',
+            partnerSample: 'Un petit rituel d’entretien en semaine et un créneau dédié en fin de semaine pour que le logement reste sain.',
+          },
+          {
+            id: 't4',
+            theme: 'Courses & Stocks',
+            prompt: 'Comment s’assurer qu’il ne manque jamais l’essentiel (produits ménagers, petit-déjeuner, base repas) ?',
+            partnerSample: 'Ajouter l’article sur une liste partagée dès qu’on entame le dernier exemplaire.',
+          },
+        ],
+      },
+    ];
+
+    // État initial par défaut
+    function getDefaultState() {
+      // Date des prochaines retrouvailles : +18 jours à partir d'aujourd'hui
+      const future = new Date();
+      future.setDate(future.getDate() + 18);
+      const isoDate = future.toISOString().split('T')[0];
+
+      return {
+        activeTab: 'distance',
+        couple: {
+          myName: 'Moi',
+          partnerName: 'Camille',
+          cityA: 'Paris',
+          cityB: 'Lyon',
+          coupleCode: 'CAP-2026',
+          anniversaryDate: '2025-06-14',
+          nextReunionDate: isoDate,
+          nextReunionCity: 'Lyon',
+          hasCouplePassPreview: false,
+        },
+        distanceCheckin: {
+          myMood: 'hate',
+          myNote: 'J’ai hâte de te retrouver et de préparer nos prochains projets ensemble.',
+          myReflection: 'Cette semaine la distance est un peu là, mais nos échanges du soir me rassurent beaucoup.',
+          partnerMood: 'manque',
+          partnerNote: 'Semaine chargée ici, mais je pense à toi et à nos prochaines retrouvailles.',
+          partnerReflection: 'Je ressens un petit manque en fin de journée, mais savoir qu’on avance vers un projet commun me donne de l’élan.',
+          showPartnerSideBySide: true,
+        },
+        questionnaires: {
+          selectedPackId: 'starter',
+          currentIndex: 0,
+          blindMode: false,
+          answers: {
+            s1: 'La distance demande parfois un peu d’adaptation, mais j’apprécie la sincérité de nos conversations et le fait qu’on se projette.',
+            s2: 'J’aime l’idée de matins calmes et de soirées où l’on peut autant discuter longuement que se poser tranquillement.',
+          },
+        },
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          couple: { ...def.couple, ...(parsed.couple || {}) },
+          distanceCheckin: { ...def.distanceCheckin, ...(parsed.distanceCheckin || {}) },
+          questionnaires: {
+            ...def.questionnaires,
+            ...(parsed.questionnaires || {}),
+            answers: { ...def.questionnaires.answers, ...((parsed.questionnaires && parsed.questionnaires.answers) || {}) },
+          },
+        };
+      } catch (err) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('Impossible de sauvegarder localement', '⚠️');
+      }
+    }
+
+    // Affichage d'un message discret non bloquant
+    let toastTimeout = null;
+    function showToast(message, icon = '✓') {
+      const banner = document.getElementById('toast-banner');
+      const iconEl = document.getElementById('toast-icon');
+      const textEl = document.getElementById('toast-text');
+      if (!banner || !iconEl || !textEl) return;
+
+      iconEl.textContent = icon;
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2400);
+    }
+
+    // Calcul du nombre de jours avant les prochaines retrouvailles
+    function getDaysUntil(dateStr) {
+      if (!dateStr) return null;
+      const target = new Date(dateStr + 'T00:00:00');
+      if (isNaN(target.getTime())) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffMs = target.getTime() - today.getTime();
+      return Math.round(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateFr(dateStr) {
+      if (!dateStr) return 'Date à définir';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    // Échappement HTML basique pour sécurité
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Mise à jour de l'en-tête et des onglets actifs
+    function updateChrome() {
+      const { myName, partnerName, cityA, cityB, nextReunionDate } = state.couple;
+      const subtitle = document.getElementById('header-subtitle');
+      const badge = document.getElementById('header-countdown-badge');
+
+      if (subtitle) {
+        const route = cityA && cityB ? `${cityA} ↔ ${cityB}` : 'Relation à distance';
+        subtitle.textContent = `${myName} & ${partnerName} • ${route}`;
+      }
+
+      const days = getDaysUntil(nextReunionDate);
+      if (badge) {
+        if (days === null) {
+          badge.textContent = 'Date';
+        } else if (days > 0) {
+          badge.textContent = `J-${days}`;
+        } else if (days === 0) {
+          badge.textContent = 'Aujourd’hui !';
+        } else {
+          badge.textContent = 'À planifier';
+        }
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('bg-blush', isActive);
+        btn.classList.toggle('text-terracotta', isActive);
+        btn.classList.toggle('text-muted', !isActive);
+      });
+    }
+
+    // Rendu principal selon l'onglet
+    function render() {
+      updateChrome();
+      const container = document.getElementById('main-content');
+      if (!container) return;
+
+      container.innerHTML = '';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'space-y-4 fade-in';
+
+      if (state.activeTab === 'distance') {
+        wrapper.innerHTML = renderDistanceTab();
+      } else if (state.activeTab === 'questionnaires') {
+        wrapper.innerHTML = renderQuestionnairesTab();
+      } else {
+        wrapper.innerHTML = renderEspaceTab();
+      }
+
+      container.appendChild(wrapper);
+      bindEvents();
+    }
+
+    // =========================================================================
+    // ONGLET 1 : DISTANCE & RESSENTI
+    // =========================================================================
+    function renderDistanceTab() {
+      const { myName, partnerName, nextReunionDate, nextReunionCity } = state.couple;
+      const { myMood, myNote, myReflection, partnerMood, partnerNote, partnerReflection, showPartnerSideBySide } = state.distanceCheckin;
+
+      const days = getDaysUntil(nextReunionDate);
+      const myMoodObj = MOOD_OPTIONS.find((m) => m.id === myMood) || MOOD_OPTIONS[0];
+      const partnerMoodObj = MOOD_OPTIONS.find((m) => m.id === partnerMood) || MOOD_OPTIONS[1];
+
+      let countdownLabel = 'Choisis une date pour compter les jours ensemble';
+      let countdownBig = '—';
+      if (days !== null) {
+        if (days > 1) {
+          countdownBig = `${days} jours`;
+          countdownLabel = `Avant de se retrouver à ${escapeHtml(nextReunionCity || 'votre point de rencontre')} (${formatDateFr(nextReunionDate)})`;
+        } else if (days === 1) {
+          countdownBig = 'Demain';
+          countdownLabel = `Retrouvailles prévues à ${escapeHtml(nextReunionCity || 'votre point de rencontre')}`;
+        } else if (days === 0) {
+          countdownBig = 'C’est aujourd’hui';
+          countdownLabel = `Profitez pleinement de vos retrouvailles à ${escapeHtml(nextReunionCity || 'ensemble')}`;
+        } else {
+          countdownBig = 'Nouveau cap';
+          countdownLabel = 'La date précédente est passée — fixe vos prochaines retrouvailles';
+        }
+      }
+
+      return `
+        <!-- Carte Compte à rebours prochaines retrouvailles -->
+        <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-terracotta bg-blush px-2.5 py-0.5 rounded-full">
+                Prochaines retrouvailles
+              </span>
+              <h2 class="font-editorial text-2xl font-semibold text-charcoal mt-2">${escapeHtml(countdownBig)}</h2>
+              <p class="text-xs text-muted mt-1 leading-relaxed">${countdownLabel}</p>
+            </div>
+            <button
+              type="button"
+              id="toggle-reunion-editor"
+              class="px-3 py-1.5 rounded-xl bg-sand text-charcoal text-xs font-medium hover:bg-[#E5DBD0] transition shrink-0"
+            >
+              Modifier
+            </button>
+          </div>
+
+          <div id="reunion-editor-panel" class="hidden mt-4 pt-3.5 border-t border-[#F2EAE2] space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium text-muted mb-1">Date des retrouvailles</label>
+                <input
+                  type="date"
+                  id="input-reunion-date"
+                  value="${escapeHtml(nextReunionDate)}"
+                  class="w-full px-3 py-2 rounded-xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-muted mb-1">Lieu / Ville</label>
+                <input
+                  type="text"
+                  id="input-reunion-city"
+                  value="${escapeHtml(nextReunionCity)}"
+                  placeholder="Ex. Lyon, Paris, Chez nous..."
+                  class="w-full px-3 py-2 rounded-xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              id="btn-save-reunion"
+              class="w-full py-2.5 rounded-2xl bg-terracotta text-warmwhite text-xs font-semibold hover:bg-terracottaDark transition active:scale-[0.99]"
+            >
+              Enregistrer les retrouvailles
+            </button>
+          </div>
+        </section>
+
+        <!-- Météo de la distance -->
+        <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-semibold text-sm text-charcoal">Météo de la distance</h2>
+              <p class="text-xs text-muted">Partagez votre ressenti du moment sans pression.</p>
+            </div>
+            <span class="text-lg">${myMoodObj.emoji}</span>
+          </div>
+
+          <!-- Sélecteur d'humeur pour Moi -->
+          <div class="grid grid-cols-2 gap-2">
+            ${MOOD_OPTIONS.map((opt) => {
+              const selected = opt.id === myMood;
+              return `
+                <button
+                  type="button"
+                  data-mood-id="${opt.id}"
+                  class="mood-option-btn text-left p-2.5 rounded-2xl border transition active:scale-[0.98] ${
+                    selected
+                      ? 'bg-blush border-terracotta text-charcoal shadow-sm'
+                      : 'bg-cream border-[#ECE3DA] text-muted hover:border-[#D9CBBF]'
+                  }"
+                >
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-base">${opt.emoji}</span>
+                    <span class="text-xs font-semibold text-charcoal">${opt.label}</span>
+                  </div>
+                  <p class="text-[11px] text-muted mt-0.5 line-clamp-1">${opt.hint}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Petite note personnelle -->
+          <div>
+            <label for="input-my-note" class="block text-[11px] font-medium text-muted mb-1">
+              Petit mot pour ${escapeHtml(partnerName)} (${escapeHtml(myName)})
+            </label>
+            <input
+              type="text"
+              id="input-my-note"
+              value="${escapeHtml(myNote)}"
+              placeholder="Ex. : Hâte de t’appeler ce soir tranquillement..."
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+            />
+          </div>
+
+          <button
+            type="button"
+            id="btn-save-mood"
+            class="w-full py-2.5 rounded-2xl bg-charcoal text-warmwhite text-xs font-semibold hover:opacity-95 transition active:scale-[0.99]"
+          >
+            Mettre à jour ma météo
+          </button>
+
+          <!-- Aperçu côte à côte : Moi vs Partenaire -->
+          <div class="pt-2 border-t border-[#F2EAE2] grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-cream border border-[#ECE3DA]">
+              <div class="text-[11px] font-semibold text-terracotta">${escapeHtml(myName)}</div>
+              <div class="text-xs font-semibold text-charcoal mt-1">${myMoodObj.emoji} ${myMoodObj.label}</div>
+              <p class="text-[11px] text-muted mt-1 leading-relaxed">${escapeHtml(myNote || 'Aucune note ajoutée.')}</p>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-sage/60 border border-[#D8E4DA]">
+              <div class="text-[11px] font-semibold text-sageText">${escapeHtml(partnerName)}</div>
+              <div class="text-xs font-semibold text-charcoal mt-1">${partnerMoodObj.emoji} ${partnerMoodObj.label}</div>
+              <p class="text-[11px] text-muted mt-1 leading-relaxed">${escapeHtml(partnerNote || 'En attente d’un petit mot.')}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Réflexion sur la vie à distance -->
+        <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold text-sageText bg-sage px-2.5 py-0.5 rounded-full">
+                Instant sincère
+              </span>
+              <h2 class="font-semibold text-sm text-charcoal mt-1.5">Comment vis-tu la distance cette semaine ?</h2>
+            </div>
+            <button
+              type="button"
+              id="btn-toggle-partner-reflection"
+              class="text-[11px] font-medium text-terracotta hover:underline shrink-0"
+            >
+              ${showPartnerSideBySide ? 'Masquer partenaire' : 'Voir côte à côte'}
+            </button>
+          </div>
+
+          <textarea
+            id="textarea-reflection"
+            rows="3"
+            placeholder="Écris librement ce qui te pèse, ce qui te porte ou ce que tu ressens..."
+            class="w-full p-3 rounded-2xl bg-cream border border-[#E5DBD0] text-xs text-charcoal leading-relaxed focus:outline-none focus:border-terracotta"
+          >${escapeHtml(myReflection)}</textarea>
+
+          <button
+            type="button"
+            id="btn-save-reflection"
+            class="w-full py-2.5 rounded-2xl bg-terracotta text-warmwhite text-xs font-semibold hover:bg-terracottaDark transition active:scale-[0.99]"
+          >
+            Enregistrer mon ressenti
+          </button>
+
+          ${
+            showPartnerSideBySide
+              ? `
+            <div class="pt-2 border-t border-[#F2EAE2] space-y-2">
+              <p class="text-[11px] font-semibold text-muted uppercase tracking-wide">Comparaison douce</p>
+              <div class="p-3 rounded-2xl bg-cream border border-[#ECE3DA]">
+                <div class="text-[11px] font-semibold text-terracotta mb-1">${escapeHtml(myName)}</div>
+                <p class="text-xs text-charcoal leading-relaxed">${escapeHtml(myReflection || 'Pas encore renseigné.')}</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-sage/60 border border-[#D8E4DA]">
+                <div class="text-[11px] font-semibold text-sageText mb-1">${escapeHtml(partnerName)} (aperçu)</div>
+                <p class="text-xs text-charcoal leading-relaxed">${escapeHtml(partnerReflection)}</p>
+              </div>
+            </div>
+          `
+              : ''
+          }
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // ONGLET 2 : QUESTIONNAIRES & AVENIR ("DEMAIN ENSEMBLE")
+    // =========================================================================
+    function renderQuestionnairesTab() {
+      const { myName, partnerName, hasCouplePassPreview } = state.couple;
+      const { selectedPackId, currentIndex, blindMode, answers } = state.questionnaires;
+
+      const activePack = QUESTIONNAIRE_PACKS.find((p) => p.id === selectedPackId) || QUESTIONNAIRE_PACKS[0];
+      const isLocked = activePack.isPremium && !hasCouplePassPreview;
+
+      const safeIndex = Math.min(Math.max(currentIndex, 0), activePack.questions.length - 1);
+      const question = activePack.questions[safeIndex];
+      const myAnswer = answers[question.id] || '';
+      const partnerAnswer = question.partnerSample || '';
+
+      // Calcul du nombre de questions répondues dans ce pack
+      const answeredCount = activePack.questions.filter((q) => (answers[q.id] || '').trim().length > 0).length;
+
+      return `
+        <!-- Sélecteur de pack de questionnaires -->
+        <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card space-y-3">
+          <div>
+            <span class="inline-block text-[11px] font-semibold text-terracotta bg-blush px-2.5 py-0.5 rounded-full">
+              Demain ensemble
+            </span>
+            <h2 class="font-editorial text-lg font-semibold text-charcoal mt-1">Questionnaires &amp; Avenir</h2>
+            <p class="text-xs text-muted">Imaginez votre quotidien futur, vos habitudes et la répartition des tâches.</p>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${QUESTIONNAIRE_PACKS.map((pack) => {
+              const active = pack.id === activePack.id;
+              const locked = pack.isPremium && !hasCouplePassPreview;
+              return `
+                <button
+                  type="button"
+                  data-pack-id="${pack.id}"
+                  class="pack-select-btn shrink-0 px-3.5 py-2 rounded-2xl border text-left transition active:scale-95 ${
+                    active
+                      ? 'bg-charcoal text-warmwhite border-charcoal'
+                      : 'bg-cream text-charcoal border-[#E5DBD0] hover:border-terracotta'
+                  }"
+                >
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-semibold">${escapeHtml(pack.title.split('(')[0].trim())}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded-full ${
+                      active
+                        ? 'bg-warmwhite/20 text-warmwhite'
+                        : locked
+                        ? 'bg-blush text-terracotta'
+                        : 'bg-sage text-sageText'
+                    }">${locked ? 'Pass Couple' : pack.badge}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-muted pt-1">
+            <span>Progression : <strong class="text-charcoal">${answeredCount} / ${activePack.questions.length}</strong> répondues</span>
+            <button
+              type="button"
+              id="btn-toggle-blind"
+              class="px-3 py-1 rounded-full border text-[11px] font-semibold transition ${
+                blindMode
+                  ? 'bg-blush border-terracotta text-terracotta'
+                  : 'bg-sage border-[#D8E4DA] text-sageText'
+              }"
+            >
+              ${blindMode ? '🙈 Mode aveugle actif' : '👀 Réponses révélées'}
+            </button>
+          </div>
+        </section>
+
+        ${
+          isLocked
+            ? `
+          <!-- Aperçu verrouillé pour les questionnaires complets -->
+          <section class="bg-warmwhite rounded-3xl p-5 border border-[#EFE6DD] shadow-card text-center space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-blush text-terracotta flex items-center justify-center mx-auto text-lg">✦</div>
+            <h3 class="font-editorial text-lg font-semibold text-charcoal">${escapeHtml(activePack.title)}</h3>
+            <p class="text-xs text-muted leading-relaxed max-w-xs mx-auto">
+              ${escapeHtml(activePack.subtitle)} Ce pack complet fait partie de l’aperçu du <strong>Pass Couple</strong>.
+            </p>
+            <div class="pt-1 flex flex-col gap-2">
+              <button
+                type="button"
+                id="btn-unlock-preview"
+                class="w-full py-2.5 px-4 rounded-2xl bg-terracotta text-warmwhite text-xs font-semibold hover:bg-terracottaDark transition active:scale-[0.99]"
+              >
+                Activer l’aperçu gratuit du Pass Couple
+              </button>
+              <button
+                type="button"
+                id="btn-back-starter"
+                class="w-full py-2 px-4 rounded-2xl bg-cream text-charcoal text-xs font-medium border border-[#E5DBD0]"
+              >
+                Revenir au pack gratuit « Premiers repères »
+              </button>
+            </div>
+          </section>
+        `
+            : `
+          <!-- Question interactive -->
+          <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-sageText bg-sage px-2.5 py-0.5 rounded-full">
+                ${escapeHtml(question.theme)}
+              </span>
+              <span class="text-xs font-medium text-muted">
+                Question ${safeIndex + 1} sur ${activePack.questions.length}
+              </span>
+            </div>
+
+            <h3 class="font-editorial text-base font-semibold text-charcoal leading-snug">
+              ${escapeHtml(question.prompt)}
+            </h3>
+
+            <!-- Réponse de l'utilisateur -->
+            <div>
+              <label for="textarea-q-answer" class="block text-[11px] font-semibold text-terracotta mb-1">
+                Ta réponse (${escapeHtml(myName)})
+              </label>
+              <textarea
+                id="textarea-q-answer"
+                rows="3"
+                placeholder="Écris ta vision ou tes habitudes ici..."
+                class="w-full p-3 rounded-2xl bg-cream border border-[#E5DBD0] text-xs text-charcoal leading-relaxed focus:outline-none focus:border-terracotta"
+              >${escapeHtml(myAnswer)}</textarea>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="btn-save-q-answer"
+                class="flex-1 py-2.5 rounded-2xl bg-terracotta text-warmwhite text-xs font-semibold hover:bg-terracottaDark transition active:scale-[0.99]"
+              >
+                Enregistrer ma réponse
+              </button>
+              <button
+                type="button"
+                id="btn-prev-q"
+                ${safeIndex === 0 ? 'disabled' : ''}
+                class="px-3.5 py-2.5 rounded-2xl bg-sand text-charcoal text-xs font-semibold disabled:opacity-40 transition"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                id="btn-next-q"
+                ${safeIndex === activePack.questions.length - 1 ? 'disabled' : ''}
+                class="px-3.5 py-2.5 rounded-2xl bg-sand text-charcoal text-xs font-semibold disabled:opacity-40 transition"
+              >
+                →
+              </button>
+            </div>
+
+            <!-- Comparaison côte à côte ou mode aveugle -->
+            <div class="pt-3 border-t border-[#F2EAE2]">
+              ${
+                blindMode
+                  ? `
+                <div class="p-3.5 rounded-2xl bg-blush/60 border border-[#F0D3C9] text-center space-y-2">
+                  <p class="text-xs font-medium text-charcoal">
+                    Mode aveugle activé : la réponse de ${escapeHtml(partnerName)} est masquée pour favoriser une réponse spontanée.
+                  </p>
+                  <button
+                    type="button"
+                    id="btn-reveal-single"
+                    class="px-3 py-1.5 rounded-xl bg-warmwhite text-terracotta text-xs font-semibold border border-terracotta/30"
+                  >
+                    Révéler les réponses
+                  </button>
+                </div>
+              `
+                  : `
+                <div class="grid grid-cols-1 gap-2.5">
+                  <div class="p-3 rounded-2xl bg-cream border border-[#ECE3DA]">
+                    <div class="text-[11px] font-semibold text-terracotta">${escapeHtml(myName)}</div>
+                    <p class="text-xs text-charcoal mt-1 leading-relaxed">
+                      ${myAnswer.trim() ? escapeHtml(myAnswer) : '<span class="italic text-muted">Tu n’as pas encore enregistré de réponse pour cette question.</span>'}
+                    </p>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-sage/60 border border-[#D8E4DA]">
+                    <div class="text-[11px] font-semibold text-sageText">${escapeHtml(partnerName)} (exemple)</div>
+                    <p class="text-xs text-charcoal mt-1 leading-relaxed">${escapeHtml(partnerAnswer)}</p>
+                  </div>
+                </div>
+              `
+              }
+            </div>
+          </section>
+
+          <!-- Synthèse : Points d'accord & Pistes de discussion -->
+          <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card space-y-2.5">
+            <h3 class="font-semibold text-sm text-charcoal">Points d’accord &amp; Pistes de discussion</h3>
+            <div class="p-3 rounded-2xl bg-sage/50 border border-[#D8E4DA] space-y-1">
+              <div class="text-xs font-semibold text-sageText">1. Ce qui rapproche déjà</div>
+              <p class="text-xs text-charcoal leading-relaxed">
+                L’envie de construire un cadre rassurant, de respecter le rythme de chacun et de garder une communication sincère avant d’emménager.
+              </p>
+            </div>
+            <div class="p-3 rounded-2xl bg-blush/50 border border-[#F0D3C9] space-y-1">
+              <div class="text-xs font-semibold text-terracotta">2. À aborder calmement ensemble</div>
+              <p class="text-xs text-charcoal leading-relaxed">
+                Comparez vos habitudes sur la question « ${escapeHtml(question.theme)} » : repérez ce que chacun aime faire et ce qui pèse le plus pour trouver un équilibre juste.
+              </p>
+            </div>
+          </section>
+        `
+        }
+      `;
+    }
+
+    // =========================================================================
+    // ONGLET 3 : ESPACE COUPLE & OFFRE
+    // =========================================================================
+    function renderEspaceTab() {
+      const { myName, partnerName, cityA, cityB, coupleCode, anniversaryDate, hasCouplePassPreview } = state.couple;
+
+      return `
+        <!-- Profil du couple -->
+        <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-semibold text-sageText bg-sage px-2.5 py-0.5 rounded-full">
+                Espace privé à deux
+              </span>
+              <h2 class="font-editorial text-lg font-semibold text-charcoal mt-1">Profil du couple</h2>
+            </div>
+            <div class="px-3 py-1 rounded-xl bg-cream border border-[#E5DBD0] text-xs font-mono font-semibold text-charcoal">
+              ${escapeHtml(coupleCode)}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-muted mb-1">Ton prénom</label>
+              <input
+                type="text"
+                id="input-my-name"
+                value="${escapeHtml(myName)}"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-muted mb-1">Prénom partenaire</label>
+              <input
+                type="text"
+                id="input-partner-name"
+                value="${escapeHtml(partnerName)}"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-muted mb-1">Ville / lieu A</label>
+              <input
+                type="text"
+                id="input-city-a"
+                value="${escapeHtml(cityA)}"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-muted mb-1">Ville / lieu B</label>
+              <input
+                type="text"
+                id="input-city-b"
+                value="${escapeHtml(cityB)}"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-muted mb-1">Code du couple</label>
+              <input
+                type="text"
+                id="input-couple-code"
+                value="${escapeHtml(coupleCode)}"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-muted mb-1">Date repère / rencontre</label>
+              <input
+                type="date"
+                id="input-anniversary"
+                value="${escapeHtml(anniversaryDate)}"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-[#E5DBD0] text-xs text-charcoal focus:outline-none focus:border-terracotta"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="btn-save-couple"
+            class="w-full py-2.5 rounded-2xl bg-terracotta text-warmwhite text-xs font-semibold hover:bg-terracottaDark transition active:scale-[0.99]"
+          >
+            Enregistrer l’espace couple
+          </button>
+        </section>
+
+        <!-- Offre gratuite vs Pass Couple -->
+        <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card space-y-3">
+          <div>
+            <span class="text-[11px] font-semibold text-terracotta bg-blush px-2.5 py-0.5 rounded-full">
+              Aperçu prototype
+            </span>
+            <h2 class="font-editorial text-lg font-semibold text-charcoal mt-1">Offre gratuite &amp; Pass Couple</h2>
+            <p class="text-xs text-muted">Une approche douce pour ne jamais bloquer un couple dès les premières minutes.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-sage/50 border border-[#D8E4DA] space-y-1.5">
+            <div class="text-xs font-bold text-sageText">Gratuit pour démarrer</div>
+            <ul class="text-xs text-charcoal space-y-1 list-disc list-inside">
+              <li>Lien du duo par code &amp; compte à rebours retrouvailles</li>
+              <li>Météo de la distance et partage du ressenti</li>
+              <li>Pack d’initiation « Premiers repères à distance »</li>
+            </ul>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-blush/50 border border-[#F0D3C9] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-terracotta">Pass Couple (approfondissement)</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-warmwhite text-charcoal">
+                ${hasCouplePassPreview ? 'Aperçu activé' : 'Aperçu verrouillé'}
+              </span>
+            </div>
+            <ul class="text-xs text-charcoal space-y-1 list-disc list-inside">
+              <li>Questionnaire complet « Notre quotidien de demain » (15 questions)</li>
+              <li>Module « Répartition des tâches &amp; foyer »</li>
+              <li>Comparaison détaillée et pistes de discussion</li>
+            </ul>
+            <button
+              type="button"
+              id="btn-toggle-pass-preview"
+              class="w-full py-2 rounded-xl bg-charcoal text-warmwhite text-xs font-semibold hover:opacity-95 transition"
+            >
+              ${hasCouplePassPreview ? 'Désactiver l’aperçu Pass Couple' : 'Tester l’aperçu complet du Pass Couple'}
+            </button>
+          </div>
+        </section>
+
+        <!-- Données locales & réinitialisation -->
+        <section class="bg-warmwhite rounded-3xl p-4 border border-[#EFE6DD] shadow-card space-y-2.5">
+          <h3 class="text-xs font-bold text-charcoal">Données locales du prototype</h3>
+          <p class="text-xs text-muted leading-relaxed">
+            Toutes vos réponses et réglages sont enregistrés localement sur cet appareil.
+          </p>
+          <button
+            type="button"
+            id="btn-reset-demo"
+            class="w-full py-2.5 rounded-2xl bg-sand text-charcoal text-xs font-semibold hover:bg-[#E5DBD0] transition"
+          >
+            Réinitialiser les données de démonstration
+          </button>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // ÉVÉNEMENTS INTERACTIFS
+    // =========================================================================
+    function bindEvents() {
+      // Bouton rapide retrouvailles dans l'en-tête
+      const quickReunionBtn = document.getElementById('btn-quick-reunion');
+      if (quickReunionBtn) {
+        quickReunionBtn.onclick = () => {
+          state.activeTab = 'distance';
+          saveState();
+          render();
+          setTimeout(() => {
+            const panel = document.getElementById('reunion-editor-panel');
+            if (panel) panel.classList.remove('hidden');
+          }, 50);
+        };
+      }
+
+      // Éditeur date/lieu retrouvailles
+      const toggleReunionBtn = document.getElementById('toggle-reunion-editor');
+      if (toggleReunionBtn) {
+        toggleReunionBtn.onclick = () => {
+          const panel = document.getElementById('reunion-editor-panel');
+          if (panel) panel.classList.toggle('hidden');
+        };
+      }
+
+      const saveReunionBtn = document.getElementById('btn-save-reunion');
+      if (saveReunionBtn) {
+        saveReunionBtn.onclick = () => {
+          const dateVal = document.getElementById('input-reunion-date')?.value || '';
+          const cityVal = document.getElementById('input-reunion-city')?.value.trim() || '';
+          state.couple.nextReunionDate = dateVal;
+          state.couple.nextReunionCity = cityVal;
+          saveState();
+          render();
+          showToast('Retrouvailles mises à jour', '🗓️');
+        };
+      }
+
+      // Sélection d'humeur météo distance
+      document.querySelectorAll('.mood-option-btn').forEach((btn) => {
+        btn.onclick = () => {
+          state.distanceCheckin.myMood = btn.dataset.moodId;
+          saveState();
+          render();
+        };
+      });
+
+      const saveMoodBtn = document.getElementById('btn-save-mood');
+      if (saveMoodBtn) {
+        saveMoodBtn.onclick = () => {
+          const noteEl = document.getElementById('input-my-note');
+          state.distanceCheckin.myNote = noteEl ? noteEl.value.trim() : '';
+          saveState();
+          render();
+          showToast('Météo de la distance enregistrée', '🌿');
+        };
+      }
+
+      const toggleReflectionBtn = document.getElementById('btn-toggle-partner-reflection');
+      if (toggleReflectionBtn) {
+        toggleReflectionBtn.onclick = () => {
+          state.distanceCheckin.showPartnerSideBySide = !state.distanceCheckin.showPartnerSideBySide;
+          saveState();
+          render();
+        };
+      }
+
+      const saveReflectionBtn = document.getElementById('btn-save-reflection');
+      if (saveReflectionBtn) {
+        saveReflectionBtn.onclick = () => {
+          const ta = document.getElementById('textarea-reflection');
+          state.distanceCheckin.myReflection = ta ? ta.value.trim() : '';
+          saveState();
+          render();
+          showToast('Ton ressenti a bien été enregistré', '💬');
+        };
+      }
+
+      // Événements Questionnaires & Avenir
+      document.querySelectorAll('.pack-select-btn').forEach((btn) => {
+        btn.onclick = () => {
+          state.questionnaires.selectedPackId = btn.dataset.packId;
+          state.questionnaires.currentIndex = 0;
+          saveState();
+          render();
+        };
+      });
+
+      const unlockPreviewBtn = document.getElementById('btn-unlock-preview');
+      if (unlockPreviewBtn) {
+        unlockPreviewBtn.onclick = () => {
+          state.couple.hasCouplePassPreview = true;
+          saveState();
+          render();
+          showToast('Aperçu du Pass Couple activé', '✦');
+        };
+      }
+
+      const backStarterBtn = document.getElementById('btn-back-starter');
+      if (backStarterBtn) {
+        backStarterBtn.onclick = () => {
+          state.questionnaires.selectedPackId = 'starter';
+          state.questionnaires.currentIndex = 0;
+          saveState();
+          render();
+        };
+      }
+
+      const toggleBlindBtn = document.getElementById('btn-toggle-blind');
+      if (toggleBlindBtn) {
+        toggleBlindBtn.onclick = () => {
+          state.questionnaires.blindMode = !state.questionnaires.blindMode;
+          saveState();
+          render();
+        };
+      }
+
+      const revealSingleBtn = document.getElementById('btn-reveal-single');
+      if (revealSingleBtn) {
+        revealSingleBtn.onclick = () => {
+          state.questionnaires.blindMode = false;
+          saveState();
+          render();
+        };
+      }
+
+      const saveQBtn = document.getElementById('btn-save-q-answer');
+      if (saveQBtn) {
+        saveQBtn.onclick = () => {
+          const pack = QUESTIONNAIRE_PACKS.find((p) => p.id === state.questionnaires.selectedPackId) || QUESTIONNAIRE_PACKS[0];
+          const q = pack.questions[Math.min(Math.max(state.questionnaires.currentIndex, 0), pack.questions.length - 1)];
+          const ta = document.getElementById('textarea-q-answer');
+          if (q && ta) {
+            state.questionnaires.answers[q.id] = ta.value.trim();
+            saveState();
+            render();
+            showToast('Réponse enregistrée', '✓');
+          }
+        };
+      }
+
+      const prevQBtn = document.getElementById('btn-prev-q');
+      if (prevQBtn) {
+        prevQBtn.onclick = () => {
+          const ta = document.getElementById('textarea-q-answer');
+          const pack = QUESTIONNAIRE_PACKS.find((p) => p.id === state.questionnaires.selectedPackId) || QUESTIONNAIRE_PACKS[0];
+          const q = pack.questions[Math.min(Math.max(state.questionnaires.currentIndex, 0), pack.questions.length - 1)];
+          if (q && ta && ta.value.trim()) {
+            state.questionnaires.answers[q.id] = ta.value.trim();
+          }
+          state.questionnaires.currentIndex = Math.max(0, state.questionnaires.currentIndex - 1);
+          saveState();
+          render();
+        };
+      }
+
+      const nextQBtn = document.getElementById('btn-next-q');
+      if (nextQBtn) {
+        nextQBtn.onclick = () => {
+          const ta = document.getElementById('textarea-q-answer');
+          const pack = QUESTIONNAIRE_PACKS.find((p) => p.id === state.questionnaires.selectedPackId) || QUESTIONNAIRE_PACKS[0];
+          const q = pack.questions[Math.min(Math.max(state.questionnaires.currentIndex, 0), pack.questions.length - 1)];
+          if (q && ta && ta.value.trim()) {
+            state.questionnaires.answers[q.id] = ta.value.trim();
+          }
+          state.questionnaires.currentIndex = Math.min(pack.questions.length - 1, state.questionnaires.currentIndex + 1);
+          saveState();
+          render();
+        };
+      }
+
+      // Événements Espace Couple & Offre
+      const saveCoupleBtn = document.getElementById('btn-save-couple');
+      if (saveCoupleBtn) {
+        saveCoupleBtn.onclick = () => {
+          state.couple.myName = (document.getElementById('input-my-name')?.value || '').trim() || 'Moi';
+          state.couple.partnerName = (document.getElementById('input-partner-name')?.value || '').trim() || 'Partenaire';
+          state.couple.cityA = (document.getElementById('input-city-a')?.value || '').trim();
+          state.couple.cityB = (document.getElementById('input-city-b')?.value || '').trim();
+          state.couple.coupleCode = (document.getElementById('input-couple-code')?.value || '').trim().toUpperCase() || 'CAP-2026';
+          state.couple.anniversaryDate = document.getElementById('input-anniversary')?.value || '';
+          saveState();
+          render();
+          showToast('Profil du couple enregistré', '🏡');
+        };
+      }
+
+      const togglePassBtn = document.getElementById('btn-toggle-pass-preview');
+      if (togglePassBtn) {
+        togglePassBtn.onclick = () => {
+          state.couple.hasCouplePassPreview = !state.couple.hasCouplePassPreview;
+          saveState();
+          render();
+          showToast(
+            state.couple.hasCouplePassPreview ? 'Aperçu Pass Couple activé' : 'Aperçu Pass Couple désactivé',
+            '✦'
+          );
+        };
+      }
+
+      const resetBtn = document.getElementById('btn-reset-demo');
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          state = getDefaultState();
+          saveState();
+          render();
+          showToast('Données de démonstration réinitialisées', '↺');
+        };
+      }
+    }
+
+    // Navigation par onglets
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.dataset.tab;
+        if (targetTab && targetTab !== state.activeTab) {
+          state.activeTab = targetTab;
+          saveState();
+          render();
+        }
+      });
+    });
+
+    // Démarrage initial
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
